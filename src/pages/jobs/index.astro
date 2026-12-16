@@ -1,0 +1,22 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import RecordListingView from '../../components/RecordListingView.astro';
+import { getRecordsByType } from '../../db/repository';
+import { resolveLang } from '../../lib/i18n';
+
+export const prerender = false;
+const lang = resolveLang(Astro.url.searchParams.get('lang'));
+const records = await getRecordsByType('job');
+---
+
+<BaseLayout lang={lang} title={lang === 'hi' ? 'सरकारी नौकरियां — VerifiedYojana.com' : 'Government Jobs — VerifiedYojana.com'}>
+  <RecordListingView
+    lang={lang}
+    title={{ en: 'Verified Government Jobs', hi: 'सत्यापित सरकारी नौकरियां' }}
+    subtitle={{
+      en: 'Official UPPSC, UPSSSC, SSC, and Central recruitment notifications with verified application portals.',
+      hi: 'आधिकारिक आवेदन पोर्टल के साथ UPPSC, UPSSSC, SSC और केंद्रीय भर्ती अधिसूचनाएं।',
+    }}
+    records={records}
+  />
+</BaseLayout>

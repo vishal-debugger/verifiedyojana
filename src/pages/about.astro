@@ -1,0 +1,70 @@
+---
+import { BadgeCheck, ShieldCheck, Globe, FileCheck2 } from 'lucide-react';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { resolveLang } from '../lib/i18n';
+
+export const prerender = false;
+const lang = resolveLang(Astro.url.searchParams.get('lang'));
+---
+
+<BaseLayout
+  lang={lang}
+  title={lang === 'hi' ? 'हमारे बारे में — VerifiedYojana.com' : 'About — VerifiedYojana.com'}
+>
+  <div class="mx-auto max-w-4xl px-4 py-12 sm:px-6 lg:px-8">
+    <span class="inline-flex items-center gap-1.5 rounded-full bg-verified-100 px-3 py-1 text-xs font-bold uppercase tracking-wider text-verified-700">
+      <ShieldCheck className="h-3.5 w-3.5" />
+      VerifiedYojana.com
+    </span>
+
+    <h1 class="mt-3 text-3xl font-extrabold tracking-tight text-navy-900 sm:text-4xl">
+      {lang === 'hi'
+        ? 'भारतीय नागरिकों के लिए एक विश्वसनीय, स्रोत-सत्यापित खोज मंच'
+        : 'A Trusted, Source-Verified Discovery Platform for Indian Citizens'}
+    </h1>
+
+    <p class="mt-4 text-base leading-relaxed text-slate-600">
+      {lang === 'hi'
+        ? 'VerifiedYojana.com का उद्देश्य नागरिकों को केंद्र और राज्य सरकार की योजनाओं, छात्रवृत्तियों और सरकारी नौकरियों की सटीक, सरल और सत्यापित जानकारी एक ही स्थान पर प्रदान करना है — बिना किसी भ्रामक विज्ञापन या क्लिकबेट के।'
+        : 'VerifiedYojana.com exists to help Indian citizens discover Central and State Government schemes, scholarships, and recruitment notifications in one clean, structured, and verifiable interface — free from clickbait and unverified rumours.'}
+    </p>
+
+    <div class="mt-8 grid gap-5 sm:grid-cols-3">
+      <div class="rounded-2xl border border-slate-200 bg-white p-5">
+        <FileCheck2 className="h-6 w-6 text-verified-600" />
+        <h2 class="mt-3 text-base font-bold text-navy-900">
+          {lang === 'hi' ? 'स्पष्ट सत्यापन' : 'Transparent Verification'}
+        </h2>
+        <p class="mt-1 text-sm text-slate-600">
+          {lang === 'hi'
+            ? 'हर रिकॉर्ड में आधिकारिक .gov.in / .nic.in स्रोत लिंक और सत्यापन तिथि शामिल होती है।'
+            : 'Every record cites its official .gov.in / .nic.in source and last verification date.'}
+        </p>
+      </div>
+
+      <div class="rounded-2xl border border-slate-200 bg-white p-5">
+        <Globe className="h-6 w-6 text-navy-700" />
+        <h2 class="mt-3 text-base font-bold text-navy-900">
+          {lang === 'hi' ? 'द्विभाषी (हिंदी + अंग्रेज़ी)' : 'Bilingual Access'}
+        </h2>
+        <p class="mt-1 text-sm text-slate-600">
+          {lang === 'hi'
+            ? 'नागरिकों की सुविधा के लिए सभी मुख्य योजनाएं और फ़िल्टर हिंदी व अंग्रेज़ी दोनों में उपलब्ध हैं।'
+            : 'Built from the ground up in both English and Hindi for maximum accessibility.'}
+        </p>
+      </div>
+
+      <div class="rounded-2xl border border-slate-200 bg-white p-5">
+        <BadgeCheck className="h-6 w-6 text-verified-600" />
+        <h2 class="mt-3 text-base font-bold text-navy-900">
+          {lang === 'hi' ? 'यूपी एवं केंद्र पर फोकस' : 'UP & Central First'}
+        </h2>
+        <p class="mt-1 text-sm text-slate-600">
+          {lang === 'hi'
+            ? 'प्रारंभ में उत्तर प्रदेश और केंद्र सरकार की योजनाओं पर विशेष ध्यान, आगे सभी राज्यों का विस्तार।'
+            : 'Starting with deep coverage of Uttar Pradesh and Central Government schemes, expanding nationwide.'}
+        </p>
+      </div>
+    </div>
+  </div>
+</BaseLayout>

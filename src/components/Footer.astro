@@ -1,0 +1,98 @@
+---
+import { ShieldCheck, ExternalLink } from 'lucide-react';
+import { pick, uiText } from '../lib/i18n';
+import type { Language } from '../types/yojana';
+
+interface Props {
+  lang: Language;
+}
+
+const { lang } = Astro.props;
+const withLang = (path: string) => (lang === 'hi' ? `${path}?lang=hi` : path);
+---
+
+<footer class="mt-16 border-t border-navy-800 bg-navy-900 text-slate-300">
+  <div class="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+    <div class="grid gap-8 md:grid-cols-4">
+      <!-- Brand Column -->
+      <div class="md:col-span-2">
+        <a href={withLang('/')} class="inline-flex items-center gap-2.5">
+          <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-white/10 text-verified-400">
+            <ShieldCheck className="h-5 w-5" />
+          </div>
+          <div>
+            <span class="text-lg font-extrabold tracking-tight text-white">
+              Verified<span class="text-verified-400">Yojana</span>.com
+            </span>
+            <p class="text-xs font-medium text-slate-400">{pick(uiText.tagline, lang)}</p>
+          </div>
+        </a>
+        <p class="mt-4 max-w-md text-sm leading-relaxed text-slate-300">
+          {lang === 'hi'
+            ? 'भारतीय नागरिकों के लिए केंद्र और उत्तर प्रदेश की सरकारी योजनाओं, छात्रवृत्तियों और सरकारी नौकरियों का एक स्वतंत्र, स्रोत-सत्यापित खोज मंच।'
+            : 'An independent, source-verified discovery platform helping Indian citizens find, verify, and apply for Central and Uttar Pradesh government schemes, jobs, and scholarships.'}
+        </p>
+      </div>
+
+      <!-- Platform Links -->
+      <div>
+        <h3 class="text-xs font-bold uppercase tracking-wider text-white">
+          {lang === 'hi' ? 'प्लेटफ़ॉर्म' : 'Platform'}
+        </h3>
+        <ul class="mt-4 space-y-2.5 text-sm">
+          <li><a href={withLang('/schemes')} class="hover:text-white transition">{pick(uiText.nav.schemes, lang)}</a></li>
+          <li><a href={withLang('/jobs')} class="hover:text-white transition">{pick(uiText.nav.jobs, lang)}</a></li>
+          <li><a href={withLang('/scholarships')} class="hover:text-white transition">{pick(uiText.nav.scholarships, lang)}</a></li>
+          <li><a href={withLang('/updates')} class="hover:text-white transition">{pick(uiText.nav.updates, lang)}</a></li>
+          <li><a href={withLang('/search')} class="hover:text-white transition">{pick(uiText.hero.searchButton, lang)}</a></li>
+          <li><a href={withLang('/about')} class="hover:text-white transition">{pick(uiText.nav.about, lang)}</a></li>
+        </ul>
+      </div>
+
+      <!-- Official Portals -->
+      <div>
+        <h3 class="text-xs font-bold uppercase tracking-wider text-white">
+          {lang === 'hi' ? 'प्रमुख आधिकारिक पोर्टल' : 'Key Official Portals'}
+        </h3>
+        <ul class="mt-4 space-y-2.5 text-sm">
+          <li>
+            <a href="https://www.myscheme.gov.in/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 hover:text-white transition">
+              myScheme.gov.in <ExternalLink className="h-3 w-3 opacity-60" />
+            </a>
+          </li>
+          <li>
+            <a href="https://up.gov.in/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 hover:text-white transition">
+              UP Govt (up.gov.in) <ExternalLink className="h-3 w-3 opacity-60" />
+            </a>
+          </li>
+          <li>
+            <a href="https://scholarship.up.gov.in/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 hover:text-white transition">
+              UP Scholarship <ExternalLink className="h-3 w-3 opacity-60" />
+            </a>
+          </li>
+          <li>
+            <a href="https://uppsc.up.nic.in/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 hover:text-white transition">
+              UPPSC Prayagraj <ExternalLink className="h-3 w-3 opacity-60" />
+            </a>
+          </li>
+          <li>
+            <a href="https://ssc.gov.in/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 hover:text-white transition">
+              SSC (ssc.gov.in) <ExternalLink className="h-3 w-3 opacity-60" />
+            </a>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Disclaimer & Copyright -->
+    <div class="mt-10 border-t border-navy-800 pt-6">
+      <p class="text-xs leading-relaxed text-slate-400">
+        {pick(uiText.footer.disclaimer, lang)}
+      </p>
+      <div class="mt-4 flex flex-col gap-2 text-xs text-slate-400 sm:flex-row sm:items-center sm:justify-between">
+        <span>{pick(uiText.footer.copyright, lang)}</span>
+        <span>VerifiedYojana.com — {pick(uiText.tagline, lang)}</span>
+      </div>
+    </div>
+  </div>
+</footer>

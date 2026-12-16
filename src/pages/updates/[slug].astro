@@ -1,0 +1,24 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import RecordDetailView from '../../components/RecordDetailView.astro';
+import { getRecordBySlug } from '../../db/repository';
+import { pick, resolveLang } from '../../lib/i18n';
+
+export const prerender = false;
+const lang = resolveLang(Astro.url.searchParams.get('lang'));
+const { slug } = Astro.params;
+
+const record = slug ? await getRecordBySlug(slug, 'update') : undefined;
+if (!record) {
+  return Astro.redirect(lang === 'hi' ? '/updates?lang=hi' : '/updates');
+}
+---
+
+<BaseLayout lang={lang} title={`${pick(record.title, lang)} — VerifiedYojana.com`}>
+  <RecordDetailView
+    record={record}
+    lang={lang}
+    backHref={lang === 'hi' ? '/updates?lang=hi' : '/updates'}
+    backLabel={lang === 'hi' ? 'सभी अपडेट पर वापस जाएं' : 'Back to All Updates'}
+  />
+</BaseLayout>

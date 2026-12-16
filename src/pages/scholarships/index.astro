@@ -1,0 +1,22 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import RecordListingView from '../../components/RecordListingView.astro';
+import { getRecordsByType } from '../../db/repository';
+import { resolveLang } from '../../lib/i18n';
+
+export const prerender = false;
+const lang = resolveLang(Astro.url.searchParams.get('lang'));
+const records = await getRecordsByType('scholarship');
+---
+
+<BaseLayout lang={lang} title={lang === 'hi' ? 'छात्रवृत्तियां — VerifiedYojana.com' : 'Scholarships — VerifiedYojana.com'}>
+  <RecordListingView
+    lang={lang}
+    title={{ en: 'Verified Scholarships', hi: 'सत्यापित छात्रवृत्तियां' }}
+    subtitle={{
+      en: 'UP Scholarship, National Scholarship Portal (NSP), and merit/need-based education grants.',
+      hi: 'यूपी छात्रवृत्ति, राष्ट्रीय छात्रवृत्ति पोर्टल (NSP) और मेधावी छात्र सहायता योजनाएं।',
+    }}
+    records={records}
+  />
+</BaseLayout>

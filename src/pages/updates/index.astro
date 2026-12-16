@@ -1,0 +1,22 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import RecordListingView from '../../components/RecordListingView.astro';
+import { getRecordsByType } from '../../db/repository';
+import { resolveLang } from '../../lib/i18n';
+
+export const prerender = false;
+const lang = resolveLang(Astro.url.searchParams.get('lang'));
+const records = await getRecordsByType('update');
+---
+
+<BaseLayout lang={lang} title={lang === 'hi' ? 'ताज़ा अपडेट — VerifiedYojana.com' : 'Latest Updates — VerifiedYojana.com'}>
+  <RecordListingView
+    lang={lang}
+    title={{ en: 'Latest Official Updates', hi: 'ताज़ा आधिकारिक अपडेट' }}
+    subtitle={{
+      en: 'Verified notices on e-KYC deadlines, portal status checks, and government circulars.',
+      hi: 'ई-केवाईसी तिथियों, पोर्टल स्थिति जांच और सरकारी परिपत्रों पर सत्यापित सूचनाएं।',
+    }}
+    records={records}
+  />
+</BaseLayout>

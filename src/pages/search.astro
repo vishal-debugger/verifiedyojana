@@ -1,0 +1,57 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SearchExperience from '../components/SearchExperience';
+import { resolveLang } from '../lib/i18n';
+import { getSearchProvider } from '../lib/search';
+import type { ApplicationStatus, RecordType, SchemeCategory } from '../types/yojana';
+
+export const prerender = false;
+
+const lang = resolveLang(Astro.url.searchParams.get('lang'));
+const q = Astro.url.searchParams.get('q') ?? '';
+const type = (Astro.url.searchParams.get('type') ?? 'all') as RecordType | 'all';
+const category = (Astro.url.searchParams.get('category') ?? 'all') as SchemeCategory | 'all';
+const state = Astro.url.searchParams.get('state') ?? 'all';
+const status = (Astro.url.searchParams.get('status') ?? 'all') as ApplicationStatus | 'all';
+const sort = (Astro.url.searchParams.get('sort') ?? 'relevance') as
+  | 'relevance'
+  | 'newest'
+  | 'popular'
+  | 'closing-soon';
+
+const provider = getSearchProvider();
+const initialResult = await provider.search({
+  query: q,
+  type,
+  category,
+  state,
+  status,
+  sort,
+  lang,
+  page: 1,
+  limit: 24,
+});
+---
+
+<BaseLayout
+  lang={lang}
+  title={
+    q
+      ? `${q} — Search | VerifiedYojana.com`
+      : lang === 'hi'
+        ? 'खोजें — VerifiedYojana.com'
+        : 'Search Verified Schemes, Jobs & Scholarships — VerifiedYojana.com'
+  }
+>
+  <SearchExperience
+    client:load
+    lang={lang}
+    initialQuery={q}
+    initialType={type}
+    initialCategory={category}
+    initialState={state}
+    initialStatus={status}
+    initialSort={sort}
+    initialResult={initialResult}
+  />
+</BaseLayout>

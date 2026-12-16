@@ -1,0 +1,49 @@
+@import "tailwindcss";
+
+@theme {
+  --color-navy-950: #061326;
+  --color-navy-900: #0B1F3A;
+  --color-navy-800: #132D52;
+  --color-navy-700: #1E3F6E;
+  --color-navy-600: #2A548F;
+  --color-navy-100: #E6EEF8;
+  --color-navy-50: #F3F7FC;
+
+  --color-verified-700: #047857;
+  --color-verified-600: #059669;
+  --color-verified-500: #10B981;
+  --color-verified-100: #D1FAE5;
+  --color-verified-50: #ECFDF5;
+
+  --font-sans: "Plus Jakarta Sans", "Noto Sans Devanagari", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    background-color: #F8FAFC;
+    color: #0F172A;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+}
+
+/* Custom utility classes for SaaS polish */
+.card-surface {
+  background-color: #FFFFFF;
+  border: 1px solid #E2E8F0;
+  border-radius: 1rem;
+  box-shadow: 0 1px 3px 0 rgb(11 31 58 / 0.04), 0 1px 2px -1px rgb(11 31 58 / 0.04);
+  transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+}
+
+.card-surface:hover {
+  border-color: #CBD5E1;
+  box-shadow: 0 10px 25px -5px rgb(11 31 58 / 0.08), 0 4px 10px -4px rgb(11 31 58 / 0.04);
+}

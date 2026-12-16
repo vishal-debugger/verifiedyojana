@@ -1,0 +1,36 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import AdminPublisher from '../components/AdminPublisher';
+import { resolveLang } from '../lib/i18n';
+import { getDb } from '../db';
+
+export const prerender = false;
+const lang = resolveLang(Astro.url.searchParams.get('lang'));
+const isDbConnected = Boolean(getDb());
+---
+
+<BaseLayout lang={lang} title="Admin Publisher — VerifiedYojana.com">
+  <div class="mx-auto max-w-4xl px-4 py-10 sm:px-6 lg:px-8">
+    <div class="mb-6 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+      <div>
+        <h1 class="text-2xl font-extrabold tracking-tight text-navy-900 sm:text-3xl">
+          VerifiedYojana Publisher
+        </h1>
+        <p class="mt-1 text-sm text-slate-600">
+          Add or update verified schemes, UP yojanas, jobs, and scholarships directly in PostgreSQL.
+        </p>
+      </div>
+      <span
+        class={`inline-flex items-center rounded-full px-3 py-1 text-xs font-bold ${
+          isDbConnected
+            ? 'bg-verified-50 text-verified-700 border border-verified-200'
+            : 'bg-amber-50 text-amber-800 border border-amber-200'
+        }`}
+      >
+        {isDbConnected ? 'PostgreSQL Connected' : 'DATABASE_URL not set (Fallback Mode)'}
+      </span>
+    </div>
+
+    <AdminPublisher client:load />
+  </div>
+</BaseLayout>

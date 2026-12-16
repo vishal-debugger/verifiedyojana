@@ -1,0 +1,22 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import RecordListingView from '../../components/RecordListingView.astro';
+import { getRecordsByType } from '../../db/repository';
+import { resolveLang } from '../../lib/i18n';
+
+export const prerender = false;
+const lang = resolveLang(Astro.url.searchParams.get('lang'));
+const records = await getRecordsByType('scheme');
+---
+
+<BaseLayout lang={lang} title={lang === 'hi' ? 'सरकारी योजनाएं — VerifiedYojana.com' : 'Government Schemes — VerifiedYojana.com'}>
+  <RecordListingView
+    lang={lang}
+    title={{ en: 'Verified Government Schemes', hi: 'सत्यापित सरकारी योजनाएं' }}
+    subtitle={{
+      en: 'Central Government and Uttar Pradesh welfare schemes with verified eligibility, benefits, and official application links.',
+      hi: 'पात्रता, लाभ और आधिकारिक आवेदन लिंक के साथ केंद्र और उत्तर प्रदेश की सत्यापित सरकारी योजनाएं।',
+    }}
+    records={records}
+  />
+</BaseLayout>
