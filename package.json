@@ -10,8 +10,8 @@
     "preview": "astro preview",
     "astro": "astro",
     "typecheck": "astro check",
-    "db:push": "drizzle-kit push",
-    "db:seed": "node --env-file=.env --experimental-strip-types src/db/seed.ts"
+    "db:push": "node --env-file=.env ./node_modules/drizzle-kit/bin.cjs push",
+    "db:seed": "tsx --env-file=.env src/db/seed.ts"
   },
   "dependencies": {
     "@astrojs/cloudflare": "^15.0.0",
@@ -30,6 +30,7 @@
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "drizzle-kit": "^0.31.11",
+    "tsx": "^4.23.16",
     "typescript": "^7.0.2"
   }
 }
