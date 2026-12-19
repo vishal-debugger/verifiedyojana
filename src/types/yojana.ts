@@ -7,6 +7,8 @@ export type BilingualText = {
 
 export type RecordType = 'scheme' | 'job' | 'scholarship' | 'update';
 
+export type ReviewStatus = 'pending' | 'published' | 'rejected';
+
 export type ApplicationStatus = 'open' | 'closing-soon' | 'upcoming' | 'closed' | 'ongoing';
 
 export type SchemeCategory =
@@ -68,6 +70,7 @@ export interface YojanaRecord {
   updatedAt: string;
   isFeatured?: boolean;
   isPopular?: boolean;
+  reviewStatus?: ReviewStatus;
   tags: string[];
   verification: VerificationMeta;
   // Optional job/scholarship specific fields

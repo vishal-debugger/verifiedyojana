@@ -6,6 +6,7 @@ import type {
   ApplicationStatus,
   GovernmentLevel,
   RecordType,
+  ReviewStatus,
   SchemeCategory,
   YojanaRecord,
 } from '../types/yojana';
@@ -41,6 +42,7 @@ function mapRowToRecord(row: DbRow): YojanaRecord {
     tags: row.tags,
     isFeatured: row.isFeatured,
     isPopular: row.isPopular,
+    reviewStatus: (row.reviewStatus as ReviewStatus) || 'published',
     publishedAt: row.publishedAt.toISOString().slice(0, 10),
     updatedAt: row.updatedAt.toISOString().slice(0, 10),
     verification: {
@@ -66,6 +68,7 @@ export async function getAllRecords(): Promise<YojanaRecord[]> {
     const rows = await db
       .select()
       .from(yojanaRecords)
+      .where(eq(yojanaRecords.reviewStatus, 'published'))
       .orderBy(desc(yojanaRecords.updatedAt));
     if (rows.length === 0) return YOJANA_RECORDS;
     return rows.map(mapRowToRecord);
@@ -83,7 +86,7 @@ export async function getRecordsByType(type: RecordType): Promise<YojanaRecord[]
     const rows = await db
       .select()
       .from(yojanaRecords)
-      .where(eq(yojanaRecords.type, type))
+      .where(and(eq(yojanaRecords.type, type), eq(yojanaRecords.reviewStatus, 'published')))
       .orderBy(desc(yojanaRecords.updatedAt));
     if (rows.length === 0) return YOJANA_RECORDS.filter((r) => r.type === type);
     return rows.map(mapRowToRecord);
@@ -104,7 +107,13 @@ export async function getRecordBySlug(
     const rows = await db
       .select()
       .from(yojanaRecords)
-      .where(and(eq(yojanaRecords.slug, slug), eq(yojanaRecords.type, type)))
+      .where(
+        and(
+          eq(yojanaRecords.slug, slug),
+          eq(yojanaRecords.type, type),
+          eq(yojanaRecords.reviewStatus, 'published')
+        )
+      )
       .limit(1);
     if (rows.length > 0) return mapRowToRecord(rows[0]);
     return YOJANA_RECORDS.find((r) => r.slug === slug && r.type === type);
@@ -112,6 +121,34 @@ export async function getRecordBySlug(
     console.warn('DB getRecordBySlug failed, falling back:', err);
     return YOJANA_RECORDS.find((r) => r.slug === slug && r.type === type);
   }
+}
+
+export async function getPendingRecords(): Promise<YojanaRecord[]> {
+  const db = getDb();
+  if (!db) return [];
+  try {
+    const rows = await db
+      .select()
+      .from(yojanaRecords)
+      .where(eq(yojanaRecords.reviewStatus, 'pending'))
+      .orderBy(desc(yojanaRecords.updatedAt));
+    return rows.map(mapRowToRecord);
+  } catch (err) {
+    console.warn('DB getPendingRecords failed:', err);
+    return [];
+  }
+}
+
+export async function updateRecordReviewStatus(
+  id: string,
+  reviewStatus: ReviewStatus
+): Promise<void> {
+  const db = getDb();
+  if (!db) throw new Error('DATABASE_URL is not configured.');
+  await db
+    .update(yojanaRecords)
+    .set({ reviewStatus, updatedAt: new Date() })
+    .where(eq(yojanaRecords.id, id));
 }
 
 export async function upsertYojanaRecord(record: YojanaRecord): Promise<{ savedToDb: boolean }> {
@@ -156,6 +193,7 @@ export async function upsertYojanaRecord(record: YojanaRecord): Promise<{ savedT
       verificationMethod: record.verification.verificationMethod,
       isFeatured: Boolean(record.isFeatured),
       isPopular: Boolean(record.isPopular),
+      reviewStatus: record.reviewStatus ?? 'published',
       publishedAt: new Date(record.publishedAt),
       updatedAt: new Date(record.updatedAt),
     })
@@ -194,6 +232,7 @@ export async function upsertYojanaRecord(record: YojanaRecord): Promise<{ savedT
         verificationMethod: record.verification.verificationMethod,
         isFeatured: Boolean(record.isFeatured),
         isPopular: Boolean(record.isPopular),
+        reviewStatus: record.reviewStatus ?? 'published',
         updatedAt: new Date(record.updatedAt),
       },
     });

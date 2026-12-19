@@ -49,6 +49,7 @@ export const yojanaRecords = pgTable(
     verificationMethod: jsonb('verification_method').$type<BilingualText>().notNull(),
     isFeatured: boolean('is_featured').default(false).notNull(),
     isPopular: boolean('is_popular').default(false).notNull(),
+    reviewStatus: text('review_status').default('published').notNull(), // 'pending' | 'published' | 'rejected'
     publishedAt: timestamp('published_at').defaultNow().notNull(),
     updatedAt: timestamp('updated_at').defaultNow().notNull(),
   },
