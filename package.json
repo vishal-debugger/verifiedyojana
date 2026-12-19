@@ -12,7 +12,8 @@
     "typecheck": "astro check",
     "db:push": "node --env-file=.env ./node_modules/drizzle-kit/bin.cjs push",
     "db:seed": "tsx --env-file=.env src/db/seed.ts",
-    "source:auto": "node --env-file=.env scripts/auto-source.mjs"
+    "source:auto": "node --env-file=.env scripts/auto-source.mjs",
+    "check:links": "tsx --env-file=.env scripts/check-links.mjs"
   },
   "dependencies": {
     "@astrojs/cloudflare": "^15.0.0",

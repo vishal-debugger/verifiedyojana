@@ -502,10 +502,10 @@ export const YOJANA_RECORDS: YojanaRecord[] = [
       { en: 'Traditional Trade Self-Declaration', hi: 'पारंपरिक व्यवसाय स्व-घोषणा पत्र' },
     ],
     applicationProcess: [
-      { en: 'Visit diupmsme.upsdc.gov.in and select Vishwakarma Shram Samman Yojana.', hi: 'diupmsme.upsdc.gov.in पर जाएं और विश्वकर्मा श्रम सम्मान योजना चुनें।' },
+      { en: 'Visit www.msme.up.gov.in and select Vishwakarma Shram Samman Yojana.', hi: 'www.msme.up.gov.in पर जाएं और विश्वकर्मा श्रम सम्मान योजना चुनें।' },
       { en: 'Register as a new applicant, fill trade details, and upload documents.', hi: 'नए आवेदक के रूप में पंजीकरण करें और दस्तावेज़ अपलोड करें।' },
     ],
-    applyUrl: 'https://diupmsme.upsdc.gov.in/',
+    applyUrl: 'https://www.msme.up.gov.in/',
     lastDate: '2027-01-31',
     publishedAt: '2026-12-01',
     updatedAt: '2026-12-15',
@@ -515,8 +515,8 @@ export const YOJANA_RECORDS: YojanaRecord[] = [
     verification: {
       isVerified: true,
       verifiedAt: '2026-12-15',
-      officialSourceName: { en: 'DIUP MSME Portal (UPSDC)', hi: 'DIUP MSME पोर्टल (UPSDC)' },
-      officialPortalUrl: 'https://diupmsme.upsdc.gov.in/',
+      officialSourceName: { en: 'UP MSME & Export Promotion Portal', hi: 'यूपी एमएसएमई आधिकारिक पोर्टल' },
+      officialPortalUrl: 'https://www.msme.up.gov.in/',
       notificationRef: 'DIUP/VSY/2026-27',
       verificationMethod: {
         en: 'Verified against Directorate of Industries UP notification.',
@@ -576,10 +576,10 @@ export const YOJANA_RECORDS: YojanaRecord[] = [
       { en: 'Swachh Bharat Mission Registration', hi: 'स्वच्छ भारत मिशन पंजीकरण' },
     ],
     applicationProcess: [
-      { en: 'Check eligibility in the AwaasSoft beneficiary list at pmayg.nic.in.', hi: 'pmayg.nic.in पर AwaasSoft लाभार्थी सूची में अपना नाम जांचें।' },
+      { en: 'Check eligibility in the AwaasSoft beneficiary list at pmayg.dord.gov.in.', hi: 'pmayg.dord.gov.in पर AwaasSoft लाभार्थी सूची में अपना नाम जांचें।' },
       { en: 'Contact Gram Panchayat / Block Development Officer for Awaas+ survey registration.', hi: 'आवास+ सर्वेक्षण पंजीकरण के लिए ग्राम पंचायत या बीडीओ कार्यालय से संपर्क करें।' },
     ],
-    applyUrl: 'https://pmayg.nic.in/',
+    applyUrl: 'https://pmayg.dord.gov.in/',
     publishedAt: '2026-10-15',
     updatedAt: '2026-12-10',
     isFeatured: false,
@@ -588,8 +588,8 @@ export const YOJANA_RECORDS: YojanaRecord[] = [
     verification: {
       isVerified: true,
       verifiedAt: '2026-12-10',
-      officialSourceName: { en: 'PMAY-G Official Portal (NIC)', hi: 'PMAY-G आधिकारिक पोर्टल (NIC)' },
-      officialPortalUrl: 'https://pmayg.nic.in/',
+      officialSourceName: { en: 'PMAY-G Official Portal (DoRD)', hi: 'PMAY-G आधिकारिक पोर्टल (DoRD)' },
+      officialPortalUrl: 'https://pmayg.dord.gov.in/',
       notificationRef: 'MoRD/PMAYG/2026',
       verificationMethod: {
         en: 'Verified via Ministry of Rural Development AwaasSoft portal.',
