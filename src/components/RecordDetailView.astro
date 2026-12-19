@@ -427,6 +427,17 @@ const ageText =
           {lang === 'hi' ? 'सत्यापित तिथि:' : 'Verified on:'} {record.verification.verifiedAt}
           {record.verification.notificationRef ? ` · Ref: ${record.verification.notificationRef}` : ''}
         </p>
+        <p class="mt-1.5 text-xs font-semibold text-navy-800 break-all">
+          {lang === 'hi' ? 'मुख्य स्रोत लिंक (Core Source URL):' : 'Core Source URL:'}{' '}
+          <a
+            href={record.verification.officialPortalUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="underline text-verified-700 hover:text-verified-800"
+          >
+            {record.verification.officialPortalUrl}
+          </a>
+        </p>
       </div>
 
       <a
