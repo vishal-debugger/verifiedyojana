@@ -1,18 +1,14 @@
 import React, { useEffect, useState } from 'react';
 import {
-  ArrowRight,
-  BadgeCheck,
-  Calendar,
-  ExternalLink,
   Filter,
-  Landmark,
   Loader2,
   Search,
   SearchX,
   X,
 } from 'lucide-react';
+import RecordsBrowser from './RecordsBrowser';
 import { CATEGORIES, STATES } from '../data/categories';
-import type { Language, SearchResult, YojanaRecord } from '../types/yojana';
+import type { Language, SearchResult } from '../types/yojana';
 
 interface SearchExperienceProps {
   lang: Language;
@@ -116,18 +112,6 @@ export default function SearchExperience({
       status: 'all',
       sort: 'relevance',
     });
-  };
-
-  const getDetailHref = (record: YojanaRecord) => {
-    const prefix =
-      record.type === 'job'
-        ? '/jobs'
-        : record.type === 'scholarship'
-          ? '/scholarships'
-          : record.type === 'update'
-            ? '/updates'
-            : '/schemes';
-    return lang === 'hi' ? `${prefix}/${record.slug}?lang=hi` : `${prefix}/${record.slug}`;
   };
 
   const hasActiveFilters =
@@ -318,77 +302,9 @@ export default function SearchExperience({
             </div>
           )}
 
-          {/* Results Grid */}
+          {/* Results Grid / List */}
           {!loading && result.items.length > 0 && (
-            <div className="grid gap-4 sm:grid-cols-2">
-              {result.items.map((item) => (
-                <article key={item.id} className="card-surface flex flex-col justify-between p-5">
-                  <div>
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="inline-flex items-center gap-1 rounded-md bg-navy-900 px-2 py-0.5 text-[11px] font-semibold text-white">
-                        <Landmark className="h-3 w-3 text-verified-400" />
-                        {item.stateName[lang] || item.stateName.en}
-                      </span>
-                      <span className="inline-flex items-center gap-1 rounded-full border border-verified-200 bg-verified-50 px-2.5 py-0.5 text-xs font-semibold text-verified-700">
-                        <BadgeCheck className="h-3.5 w-3.5 text-verified-600" />
-                        {lang === 'hi' ? 'सत्यापित' : 'Verified'}
-                      </span>
-                    </div>
-
-                    <h3 className="mt-3 text-base font-bold text-navy-900">
-                      <a href={getDetailHref(item)} className="hover:text-navy-700">
-                        {item.title[lang] || item.title.en}
-                      </a>
-                    </h3>
-                    <p className="mt-1 text-xs font-medium text-slate-500">
-                      {item.department[lang] || item.department.en}
-                    </p>
-                    <p className="mt-2.5 line-clamp-2 text-sm text-slate-600">
-                      {item.shortSummary[lang] || item.shortSummary.en}
-                    </p>
-                    <div className="mt-3 rounded-xl border border-slate-200/80 bg-slate-50 px-3 py-2">
-                      <p className="text-xs font-bold text-navy-800">
-                        {item.benefitHighlight[lang] || item.benefitHighlight.en}
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="mt-4 border-t border-slate-100 pt-3">
-                    <div className="mb-2.5 flex items-center justify-between text-xs text-slate-500">
-                      <span className="inline-flex items-center gap-1">
-                        <Calendar className="h-3.5 w-3.5" />
-                        {item.lastDate
-                          ? `${lang === 'hi' ? 'अंतिम तिथि:' : 'Last Date:'} ${item.lastDate}`
-                          : lang === 'hi'
-                            ? 'निरंतर चालू'
-                            : 'Ongoing'}
-                      </span>
-                      <span className="uppercase text-[10px] font-bold tracking-wider text-slate-400">
-                        {item.type}
-                      </span>
-                    </div>
-                    <div className="flex items-center justify-between gap-2">
-                      <a
-                        href={getDetailHref(item)}
-                        className="inline-flex items-center gap-1.5 rounded-lg bg-navy-900 px-3.5 py-2 text-xs font-semibold text-white hover:bg-navy-800"
-                      >
-                        <span>{lang === 'hi' ? 'विवरण देखें' : 'View Details'}</span>
-                        <ArrowRight className="h-3.5 w-3.5" />
-                      </a>
-                      <a
-                        href={item.applyUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 hover:border-verified-300 hover:bg-verified-50 hover:text-verified-700"
-                      >
-                        <span>{lang === 'hi' ? 'आधिकारिक पोर्टल' : 'Official Portal'}</span>
-                        <ExternalLink className="h-3 w-3" />
-                      </a>
-                    </div>
-                  </div>
-                </article>
-              ))}
-            </div>
+            <RecordsBrowser records={result.items} lang={lang} columns={2} />
           )}
 
           {/* Empty State */}

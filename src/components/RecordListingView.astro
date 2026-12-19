@@ -1,5 +1,5 @@
 ---
-import SchemeCard from './SchemeCard.astro';
+import RecordsBrowser from './RecordsBrowser';
 import { pick } from '../lib/i18n';
 import type { BilingualText, Language, YojanaRecord } from '../types/yojana';
 
@@ -23,9 +23,7 @@ const { lang, title, subtitle, records } = Astro.props;
     </p>
   </div>
 
-  <div class="mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-    {records.map((record) => (
-      <SchemeCard record={record} lang={lang} />
-    ))}
+  <div class="mt-6">
+    <RecordsBrowser client:load records={records} lang={lang} columns={3} />
   </div>
 </div>
