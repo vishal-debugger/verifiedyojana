@@ -151,6 +151,51 @@ const hiUrl = buildLangUrl(currentPath, currentSearch, 'hi');
       </a>
     </nav>
   </div>
+
+  <!-- Non-overlapping Quick Access Bar (Option 1 + 3 Hybrid) -->
+  <div class="border-t border-slate-200/80 bg-slate-50/95">
+    <div class="mx-auto flex max-w-7xl items-center gap-2 overflow-x-auto whitespace-nowrap px-4 py-2 text-xs font-bold sm:px-6 lg:px-8">
+      <span class="shrink-0 text-[11px] uppercase tracking-wider text-slate-400">
+        {lang === 'hi' ? 'त्वरित लिंक:' : 'Quick Access:'}
+      </span>
+      <a
+        href={lang === 'hi' ? '/search?state=UP&type=scheme&lang=hi' : '/search?state=UP&type=scheme'}
+        class="shrink-0 rounded-full border border-slate-200 bg-white px-3 py-1 text-navy-900 hover:border-navy-300 hover:bg-navy-50 transition"
+      >
+        {lang === 'hi' ? 'यूपी योजनाएं' : 'UP Yojanas'}
+      </a>
+      <a
+        href={lang === 'hi' ? '/search?state=IN&type=scheme&lang=hi' : '/search?state=IN&type=scheme'}
+        class="shrink-0 rounded-full border border-slate-200 bg-white px-3 py-1 text-navy-900 hover:border-emerald-300 hover:bg-emerald-50 transition"
+      >
+        {lang === 'hi' ? 'केंद्रीय योजनाएं' : 'Central Schemes'}
+      </a>
+      <a
+        href={withLang('/jobs')}
+        class="shrink-0 rounded-full border border-rose-200 bg-rose-50/70 px-3 py-1 text-rose-800 hover:bg-rose-100 transition"
+      >
+        {lang === 'hi' ? 'नवीनतम सरकारी नौकरियां' : 'Latest Govt Jobs'}
+      </a>
+      <a
+        href={withLang('/scholarships')}
+        class="shrink-0 rounded-full border border-slate-200 bg-white px-3 py-1 text-navy-900 hover:border-amber-300 hover:bg-amber-50 transition"
+      >
+        {lang === 'hi' ? 'छात्रवृत्तियां' : 'Scholarships'}
+      </a>
+      <a
+        href={withLang('/updates')}
+        class="shrink-0 rounded-full border border-slate-200 bg-white px-3 py-1 text-navy-900 hover:border-navy-300 hover:bg-navy-50 transition"
+      >
+        {lang === 'hi' ? 'ताज़ा अपडेट' : 'Official Updates'}
+      </a>
+      <a
+        href={lang === 'hi' ? '/?lang=hi#finder' : '/#finder'}
+        class="shrink-0 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-emerald-800 hover:bg-emerald-100 transition"
+      >
+        {lang === 'hi' ? 'पात्रता जांचें' : 'Eligibility Finder'}
+      </a>
+    </div>
+  </div>
 </header>
 
 <script>

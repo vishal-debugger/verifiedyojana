@@ -2,19 +2,42 @@
 import '../styles/global.css';
 import Navbar from '../components/Navbar.astro';
 import Footer from '../components/Footer.astro';
+import {
+  buildCanonicalUrl,
+  buildHreflangUrls,
+  buildWebsiteSchema,
+  getSiteUrl,
+} from '../lib/seo';
 import type { Language } from '../types/yojana';
 
 interface Props {
   title: string;
   description?: string;
   lang: Language;
+  canonicalPath?: string;
+  noindex?: boolean;
+  ogType?: 'website' | 'article';
+  structuredData?: Record<string, unknown>[];
 }
 
 const {
   title,
   description = 'VerifiedYojana.com — Independent Government Schemes, Jobs & Scholarships Discovery Platform for Indian citizens. Find. Verify. Apply.',
   lang,
+  canonicalPath = Astro.url.pathname,
+  noindex = false,
+  ogType = 'website',
+  structuredData = [],
 } = Astro.props;
+
+const siteUrl = Astro.url.origin || getSiteUrl();
+const canonicalUrl = buildCanonicalUrl(canonicalPath, lang, siteUrl);
+const alternates = buildHreflangUrls(canonicalPath, siteUrl);
+
+const schemas =
+  canonicalPath === '/'
+    ? [buildWebsiteSchema(siteUrl), ...structuredData]
+    : structuredData;
 ---
 
 <!doctype html>
@@ -22,9 +45,32 @@ const {
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content={description} />
-    <meta name="theme-color" content="#0B1F3A" />
     <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="robots" content={noindex ? 'noindex, follow' : 'index, follow'} />
+    <meta name="theme-color" content="#0B1F3A" />
+
+    <!-- Canonical & Bilingual Alternates -->
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="alternate" hreflang="en" href={alternates.en} />
+    <link rel="alternate" hreflang="hi" href={alternates.hi} />
+    <link rel="alternate" hreflang="x-default" href={alternates.xDefault} />
+
+    <!-- Open Graph / Social -->
+    <meta property="og:site_name" content="VerifiedYojana.com" />
+    <meta property="og:type" content={ogType} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:locale" content={lang === 'hi' ? 'hi_IN' : 'en_IN'} />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+
+    {schemas.map((schema) => (
+      <script type="application/ld+json" set:html={JSON.stringify(schema)} />
+    ))}
+
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link

@@ -112,8 +112,45 @@ const categoryIcons: Record<string, any> = {
     </div>
   </section>
 
+  <!-- 4 Color-Coded Quick Action Tiles (Option 3) -->
+  <section class="mx-auto -mt-7 max-w-7xl px-4 sm:px-6 lg:px-8 relative z-20">
+    <div class="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
+      <a
+        href={withLang('/search?state=UP&type=scheme')}
+        class="group rounded-2xl bg-navy-800 p-4 text-white shadow-lg ring-1 ring-white/10 transition hover:-translate-y-0.5 hover:bg-navy-700"
+      >
+        <p class="text-sm font-extrabold">{lang === 'hi' ? 'उत्तर प्रदेश योजनाएं' : 'UP Schemes'}</p>
+        <p class="mt-1 text-xs text-slate-300">{lang === 'hi' ? 'कमल, कन्या सुमंगला →' : 'CM Kamal, Kanya Sumangala →'}</p>
+      </a>
+
+      <a
+        href={withLang('/search?state=IN&type=scheme')}
+        class="group rounded-2xl bg-verified-700 p-4 text-white shadow-lg ring-1 ring-white/10 transition hover:-translate-y-0.5 hover:bg-verified-600"
+      >
+        <p class="text-sm font-extrabold">{lang === 'hi' ? 'केंद्रीय योजनाएं' : 'Central Schemes'}</p>
+        <p class="mt-1 text-xs text-emerald-100">{lang === 'hi' ? 'पीएम-किसान, आयुष्मान, आवास →' : 'PM-KISAN, Ayushman, PMAY →'}</p>
+      </a>
+
+      <a
+        href={withLang('/jobs')}
+        class="group rounded-2xl bg-rose-800 p-4 text-white shadow-lg ring-1 ring-white/10 transition hover:-translate-y-0.5 hover:bg-rose-700"
+      >
+        <p class="text-sm font-extrabold">{lang === 'hi' ? 'ताज़ा सरकारी नौकरियां' : 'Latest Govt Jobs'}</p>
+        <p class="mt-1 text-xs text-rose-100">{lang === 'hi' ? 'UPPSC, UPSSSC, SSC →' : 'UPPSC, UPSSSC, SSC →'}</p>
+      </a>
+
+      <a
+        href={withLang('/scholarships')}
+        class="group rounded-2xl bg-amber-700 p-4 text-white shadow-lg ring-1 ring-white/10 transition hover:-translate-y-0.5 hover:bg-amber-600"
+      >
+        <p class="text-sm font-extrabold">{lang === 'hi' ? 'छात्रवृत्तियां' : 'Scholarships'}</p>
+        <p class="mt-1 text-xs text-amber-100">{lang === 'hi' ? 'यूपी छात्रवृत्ति, NSP →' : 'UP Scholarship, NSP →'}</p>
+      </a>
+    </div>
+  </section>
+
   <!-- 7: Personalized Scheme Finder -->
-  <section class="mx-auto -mt-6 max-w-7xl px-4 sm:px-6 lg:px-8 relative z-10">
+  <section id="finder" class="mx-auto mt-8 max-w-7xl px-4 sm:px-6 lg:px-8 relative z-10">
     <PersonalizedFinder client:load lang={lang} />
   </section>
 

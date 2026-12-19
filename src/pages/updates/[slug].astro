@@ -3,6 +3,12 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import RecordDetailView from '../../components/RecordDetailView.astro';
 import { getRecordBySlug } from '../../db/repository';
 import { pick, resolveLang } from '../../lib/i18n';
+import {
+  buildBreadcrumbSchema,
+  buildCanonicalUrl,
+  buildRecordSchema,
+  getSiteUrl,
+} from '../../lib/seo';
 
 export const prerender = false;
 const lang = resolveLang(Astro.url.searchParams.get('lang'));
@@ -12,9 +18,28 @@ const record = slug ? await getRecordBySlug(slug, 'update') : undefined;
 if (!record) {
   return Astro.redirect(lang === 'hi' ? '/updates?lang=hi' : '/updates');
 }
+
+const siteUrl = Astro.url.origin || getSiteUrl();
+const canonicalUrl = buildCanonicalUrl(Astro.url.pathname, lang, siteUrl);
+const title = `${pick(record.title, lang)} — VerifiedYojana.com`;
+const description = pick(record.shortSummary, lang);
+const structuredData = [
+  buildRecordSchema(record, canonicalUrl, lang),
+  buildBreadcrumbSchema([
+    { name: lang === 'hi' ? 'होम' : 'Home', url: buildCanonicalUrl('/', lang, siteUrl) },
+    { name: lang === 'hi' ? 'ताज़ा अपडेट' : 'Updates', url: buildCanonicalUrl('/updates', lang, siteUrl) },
+    { name: pick(record.title, lang), url: canonicalUrl },
+  ]),
+];
 ---
 
-<BaseLayout lang={lang} title={`${pick(record.title, lang)} — VerifiedYojana.com`}>
+<BaseLayout
+  lang={lang}
+  title={title}
+  description={description}
+  ogType="article"
+  structuredData={structuredData}
+>
   <RecordDetailView
     record={record}
     lang={lang}
