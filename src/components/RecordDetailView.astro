@@ -68,12 +68,13 @@ const { record, lang, backHref, backLabel } = Astro.props;
         <p class="mt-1 text-lg font-extrabold text-navy-900">
           {pick(record.benefitHighlight, lang)}
         </p>
-        {record.lastDate && (
-          <p class="mt-1 inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600">
-            <Calendar className="h-3.5 w-3.5" />
-            {lang === 'hi' ? 'अंतिम तिथि:' : 'Last Date:'} {record.lastDate}
-          </p>
-        )}
+        <p class="mt-1 inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600">
+          <Calendar className="h-3.5 w-3.5" />
+          {record.lastDate
+            ? `${lang === 'hi' ? 'अंतिम तिथि:' : 'Last Date:'} ${record.lastDate} · `
+            : ''}
+          {lang === 'hi' ? 'स्रोत प्रकाशन तिथि:' : 'Source Date:'} {record.publishedAt}
+        </p>
       </div>
 
       <a

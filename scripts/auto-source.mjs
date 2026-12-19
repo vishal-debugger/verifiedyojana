@@ -2,6 +2,7 @@
 /**
  * Automated Official Scheme, Yojana & Job Collector for VerifiedYojana.com
  * Pulls latest announcements from official .gov.in / .nic.in domains via RSS,
+ * resolves real official URLs (never storing news.google.com wrapper links),
  * optionally enriches & translates via Gemini API, and queues them in PostgreSQL
  * with reviewStatus = 'pending' (never overwriting existing records).
  */
@@ -41,17 +42,47 @@ const FEEDS = [
 function decodeXml(str = '') {
   return str
     .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1')
+    .replace(/&nbsp;/gi, ' ')
     .replace(/&amp;/g, '&')
     .replace(/&lt;/g, '<')
     .replace(/&gt;/g, '>')
     .replace(/&quot;/g, '"')
-    .replace(/&#39;/g, "'")
+    .replace(/&#39;|&apos;/g, "'")
+    .replace(/\s+/g, ' ')
     .trim();
 }
 
 function extractTag(block, tag) {
   const match = block.match(new RegExp(`<${tag}[^>]*>([\\s\\S]*?)<\\/${tag}>`, 'i'));
   return match ? decodeXml(match[1]) : '';
+}
+
+function extractSourceUrl(block) {
+  const match = block.match(/<source[^>]*url=["']([^"']+)["'][^>]*>/i);
+  return match ? match[1].trim() : '';
+}
+
+async function resolveOfficialUrl(googleLink, fallbackSourceUrl) {
+  // 1. Try following redirect (works when Google doesn't gate)
+  try {
+    const res = await fetch(googleLink, {
+      method: 'GET',
+      redirect: 'follow',
+      headers: { 'User-Agent': 'Mozilla/5.0 (compatible; VerifiedYojana/1.0)' },
+    });
+    if (res.url && !res.url.includes('news.google.com') && !res.url.includes('google.com/sorry')) {
+      return res.url;
+    }
+  } catch {
+    // Ignore network/redirect errors and fall back to <source url="...">
+  }
+
+  // 2. Fallback to the official domain from <source url="..."> (e.g. https://pib.gov.in)
+  if (fallbackSourceUrl && !fallbackSourceUrl.includes('news.google.com')) {
+    return fallbackSourceUrl;
+  }
+
+  return 'https://www.myscheme.gov.in/';
 }
 
 function toSlug(text) {
@@ -62,7 +93,12 @@ function toSlug(text) {
     .slice(0, 64);
 }
 
-async function enrichWithGemini(title, description, defaultType, defaultState) {
+function toIsoDate(pubDate) {
+  const d = pubDate ? new Date(pubDate) : new Date();
+  return Number.isNaN(d.getTime()) ? new Date().toISOString().slice(0, 10) : d.toISOString().slice(0, 10);
+}
+
+async function enrichWithGemini(title, description) {
   if (!GEMINI_API_KEY) return null;
   try {
     const prompt = `Convert this Indian government announcement into a concise JSON object for VerifiedYojana.com.
@@ -120,16 +156,20 @@ async function run() {
 
     for (const block of items) {
       const rawTitle = extractTag(block, 'title').replace(/\s+-\s+[^-]+$/, '').trim();
-      const link = extractTag(block, 'link');
+      const rssLink = extractTag(block, 'link');
+      const sourceUrl = extractSourceUrl(block);
       const sourceName = extractTag(block, 'source') || 'Official Government Source';
-      const rawDesc = extractTag(block, 'description').replace(/<[^>]+>/g, '').trim();
+      const pubDate = extractTag(block, 'pubDate');
+      const rawDesc = decodeXml(extractTag(block, 'description').replace(/<[^>]+>/g, ' '));
 
-      if (!rawTitle || !link) continue;
+      if (!rawTitle || !rssLink) continue;
 
       const slug = toSlug(rawTitle);
       if (!slug) continue;
 
-      const ai = await enrichWithGemini(rawTitle, rawDesc, feed.type, feed.stateCode);
+      const officialUrl = await resolveOfficialUrl(rssLink, sourceUrl);
+      const publishedAt = toIsoDate(pubDate);
+      const ai = await enrichWithGemini(rawTitle, rawDesc);
       const stateCode = ai?.stateCode === 'UP' || feed.stateCode === 'UP' ? 'UP' : 'IN';
 
       const payload = {
@@ -149,23 +189,30 @@ async function run() {
         },
         level: stateCode === 'IN' ? 'central' : 'state',
         stateCode,
-        category: ai?.category || (feed.type === 'job' ? 'employment' : feed.type === 'scholarship' ? 'education' : 'social-welfare'),
+        category:
+          ai?.category ||
+          (feed.type === 'job'
+            ? 'employment'
+            : feed.type === 'scholarship'
+              ? 'education'
+              : 'social-welfare'),
         status: 'open',
         benefitHighlight: {
-          en: ai?.benefitHighlightEn || `Sourced from ${sourceName}`,
-          hi: ai?.benefitHighlightEn || `${sourceName} से प्राप्त`,
+          en: ai?.benefitHighlightEn || `Source: ${sourceName} (${publishedAt})`,
+          hi: ai?.benefitHighlightEn || `स्रोत: ${sourceName} (${publishedAt})`,
         },
-        applyUrl: link,
+        applyUrl: officialUrl,
+        publishedAt,
         reviewStatus: 'pending',
         skipIfExists: true,
         verification: {
           isVerified: true,
           verifiedAt: new Date().toISOString().slice(0, 10),
           officialSourceName: { en: sourceName, hi: sourceName },
-          officialPortalUrl: link,
+          officialPortalUrl: officialUrl,
           verificationMethod: {
-            en: `Auto-sourced from ${sourceName} official feed (pending admin review).`,
-            hi: `${sourceName} आधिकारिक फ़ीड से स्वतः प्राप्त (समीक्षा लंबित)।`,
+            en: `Sourced from ${sourceName} (published ${publishedAt}).`,
+            hi: `${sourceName} से प्राप्त (प्रकाशन तिथि: ${publishedAt})।`,
           },
         },
       };
@@ -184,7 +231,7 @@ async function run() {
         skipped++;
       } else if (postRes.ok) {
         queued++;
-        console.log(`  + Queued for review: ${slug}`);
+        console.log(`  + Queued (${publishedAt}): ${slug} -> ${officialUrl}`);
       } else {
         console.warn(`  ! Failed ${slug}:`, postData.error);
       }

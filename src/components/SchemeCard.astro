@@ -99,7 +99,7 @@ const statusInfo = statusStyles[record.status] ?? statusStyles.ongoing;
       ) : (
         <span class="inline-flex items-center gap-1 font-medium text-slate-500">
           <Calendar className="h-3.5 w-3.5 text-slate-400" />
-          {pick(uiText.card.ongoing, lang)}
+          {lang === 'hi' ? 'अपडेट:' : 'Source:'} {record.publishedAt}
         </span>
       )}
       {typeof record.vacancies === 'number' && (
