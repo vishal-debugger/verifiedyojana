@@ -44,6 +44,16 @@ export interface EligibilityCriteria {
   gender?: 'all' | 'female' | 'male';
 }
 
+export interface GuideImage {
+  url: string;
+  caption?: BilingualText;
+}
+
+export interface FaqItem {
+  question: BilingualText;
+  answer: BilingualText;
+}
+
 export interface YojanaRecord {
   id: string;
   slug: string;
@@ -72,6 +82,8 @@ export interface YojanaRecord {
   isPopular?: boolean;
   reviewStatus?: ReviewStatus;
   tags: string[];
+  guideImages?: GuideImage[];
+  faqs?: FaqItem[];
   verification: VerificationMeta;
   // Optional job/scholarship specific fields
   vacancies?: number;

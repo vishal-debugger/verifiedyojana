@@ -7,7 +7,7 @@ import {
   jsonb,
   index,
 } from 'drizzle-orm/pg-core';
-import type { BilingualText, EligibilityCriteria } from '../types/yojana';
+import type { BilingualText, EligibilityCriteria, FaqItem, GuideImage } from '../types/yojana';
 
 /**
  * Core records table for VerifiedYojana.com
@@ -41,6 +41,8 @@ export const yojanaRecords = pgTable(
     qualification: jsonb('qualification').$type<BilingualText>(),
     scholarshipAmount: jsonb('scholarship_amount').$type<BilingualText>(),
     tags: jsonb('tags').$type<string[]>().notNull(),
+    guideImages: jsonb('guide_images').$type<GuideImage[]>(),
+    faqs: jsonb('faqs').$type<FaqItem[]>(),
     isVerified: boolean('is_verified').default(true).notNull(),
     verifiedAt: timestamp('verified_at').notNull(),
     officialSourceName: jsonb('official_source_name').$type<BilingualText>().notNull(),

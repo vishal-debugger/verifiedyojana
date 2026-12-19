@@ -6,6 +6,8 @@ import { pick, resolveLang } from '../../lib/i18n';
 import {
   buildBreadcrumbSchema,
   buildCanonicalUrl,
+  buildEffectiveFaqs,
+  buildFaqSchema,
   buildRecordSchema,
   getSiteUrl,
 } from '../../lib/seo';
@@ -25,6 +27,7 @@ const title = `${pick(record.title, lang)} — VerifiedYojana.com`;
 const description = pick(record.shortSummary, lang);
 const structuredData = [
   buildRecordSchema(record, canonicalUrl, lang),
+  buildFaqSchema(buildEffectiveFaqs(record), lang),
   buildBreadcrumbSchema([
     { name: lang === 'hi' ? 'होम' : 'Home', url: buildCanonicalUrl('/', lang, siteUrl) },
     { name: lang === 'hi' ? 'छात्रवृत्तियां' : 'Scholarships', url: buildCanonicalUrl('/scholarships', lang, siteUrl) },

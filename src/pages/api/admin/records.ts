@@ -172,6 +172,8 @@ export const POST: APIRoute = async ({ request }) => {
       isPopular: Boolean(payload.isPopular),
       reviewStatus: payload.reviewStatus || 'published',
       tags: payload.tags?.length ? payload.tags : [cleanSlug, payload.stateCode || 'UP'],
+      guideImages: payload.guideImages?.length ? payload.guideImages : undefined,
+      faqs: payload.faqs?.length ? payload.faqs : undefined,
       verification: {
         isVerified: true,
         verifiedAt: today,

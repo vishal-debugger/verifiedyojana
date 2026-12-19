@@ -1,17 +1,23 @@
 ---
 import {
+  AlertTriangle,
   ArrowLeft,
   BadgeCheck,
   Calendar,
   CheckCircle2,
+  ChevronDown,
   ExternalLink,
   FileText,
+  HelpCircle,
+  Image as ImageIcon,
   Landmark,
   ListChecks,
   ShieldCheck,
 } from 'lucide-react';
 import VerificationBadge from './VerificationBadge.astro';
+import InlineEligibilityChecker from './InlineEligibilityChecker';
 import { pick } from '../lib/i18n';
+import { buildEffectiveFaqs } from '../lib/seo';
 import type { Language, YojanaRecord } from '../types/yojana';
 
 interface Props {
@@ -22,6 +28,16 @@ interface Props {
 }
 
 const { record, lang, backHref, backLabel } = Astro.props;
+const faqs = buildEffectiveFaqs(record);
+const guideImages = record.guideImages ?? [];
+
+const ageText =
+  typeof record.eligibilityCriteria.minAge === 'number' ||
+  typeof record.eligibilityCriteria.maxAge === 'number'
+    ? `${record.eligibilityCriteria.minAge ?? 18} – ${record.eligibilityCriteria.maxAge ?? 'Any'} ${lang === 'hi' ? 'वर्ष' : 'Yrs'}`
+    : lang === 'hi'
+      ? 'सभी आयु वर्ग'
+      : 'All Eligible Ages';
 ---
 
 <div class="mx-auto max-w-5xl px-4 py-8 sm:px-6 lg:px-8">
@@ -33,8 +49,36 @@ const { record, lang, backHref, backLabel } = Astro.props;
     <span>{backLabel}</span>
   </a>
 
+  <!-- Section Jump-Links Strip -->
+  <nav
+    aria-label="Page sections"
+    class="mt-4 flex items-center gap-2 overflow-x-auto whitespace-nowrap rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold shadow-2xs"
+  >
+    <a href="#overview" class="shrink-0 rounded-lg bg-navy-50 px-3 py-1.5 text-navy-900 hover:bg-navy-100">
+      {lang === 'hi' ? 'मुख्य विवरण' : 'Overview'}
+    </a>
+    <a href="#important-dates" class="shrink-0 rounded-lg px-3 py-1.5 text-slate-600 hover:bg-slate-100 hover:text-navy-900">
+      {lang === 'hi' ? 'महत्वपूर्ण तिथियां' : 'Important Dates'}
+    </a>
+    <a href="#direct-links" class="shrink-0 rounded-lg px-3 py-1.5 text-slate-600 hover:bg-slate-100 hover:text-navy-900">
+      {lang === 'hi' ? 'आधिकारिक लिंक' : 'Direct Links'}
+    </a>
+    <a href="#eligibility-check" class="shrink-0 rounded-lg px-3 py-1.5 text-emerald-700 hover:bg-emerald-50">
+      {lang === 'hi' ? 'पात्रता जांचें' : 'Eligibility Check'}
+    </a>
+    <a href="#apply-process" class="shrink-0 rounded-lg px-3 py-1.5 text-slate-600 hover:bg-slate-100 hover:text-navy-900">
+      {lang === 'hi' ? 'आवेदन प्रक्रिया' : 'Apply Process'}
+    </a>
+    <a href="#documents" class="shrink-0 rounded-lg px-3 py-1.5 text-slate-600 hover:bg-slate-100 hover:text-navy-900">
+      {lang === 'hi' ? 'दस्तावेज़' : 'Documents'}
+    </a>
+    <a href="#faq" class="shrink-0 rounded-lg px-3 py-1.5 text-slate-600 hover:bg-slate-100 hover:text-navy-900">
+      FAQ
+    </a>
+  </nav>
+
   <!-- Header Card -->
-  <div class="mt-4 rounded-3xl border border-slate-200 bg-white p-6 shadow-xs sm:p-8">
+  <div id="overview" class="mt-4 rounded-3xl border border-slate-200 bg-white p-6 shadow-xs sm:p-8">
     <div class="flex flex-wrap items-center justify-between gap-3">
       <div class="flex flex-wrap items-center gap-2">
         <span class="inline-flex items-center gap-1.5 rounded-lg bg-navy-900 px-3 py-1 text-xs font-bold text-white">
@@ -59,7 +103,7 @@ const { record, lang, backHref, backLabel } = Astro.props;
       {pick(record.description, lang)}
     </p>
 
-    <!-- Key Highlight + CTA -->
+    <!-- Key Highlight + Primary CTA -->
     <div class="mt-6 flex flex-col gap-4 rounded-2xl border border-navy-100 bg-navy-50/70 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
       <div>
         <p class="text-xs font-bold uppercase tracking-wider text-navy-700">
@@ -77,20 +121,67 @@ const { record, lang, backHref, backLabel } = Astro.props;
         </p>
       </div>
 
-      <a
-        href={record.applyUrl}
-        target="_blank"
-        rel="noopener noreferrer"
-        class="inline-flex items-center justify-center gap-2 rounded-xl bg-verified-600 px-6 py-3.5 text-sm font-bold text-white shadow-sm transition hover:bg-verified-700"
-      >
-        <span>{lang === 'hi' ? 'आधिकारिक पोर्टल पर आवेदन करें' : 'Apply on Official Portal'}</span>
-        <ExternalLink className="h-4 w-4" />
-      </a>
+      <div class="flex flex-wrap gap-2">
+        <a
+          href="#eligibility-check"
+          class="inline-flex items-center justify-center rounded-xl border border-navy-200 bg-white px-4 py-3 text-xs font-bold text-navy-900 hover:bg-navy-50 transition"
+        >
+          {lang === 'hi' ? 'अपनी पात्रता जांचें' : 'Check Eligibility'}
+        </a>
+        <a
+          href={record.applyUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex items-center justify-center gap-2 rounded-xl bg-verified-600 px-5 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-verified-700"
+        >
+          <span>{lang === 'hi' ? 'आधिकारिक पोर्टल पर आवेदन करें' : 'Apply on Official Portal'}</span>
+          <ExternalLink className="h-4 w-4" />
+        </a>
+      </div>
     </div>
   </div>
 
-  <!-- SarkariResult-Inspired 2-Col Important Dates & Benefit/Fee Summary -->
-  <section class="mt-6 grid gap-4 sm:grid-cols-2">
+  <!-- 4-Card Quick Highlight Strip -->
+  <section class="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
+    <div class="rounded-2xl border border-amber-200 bg-amber-50/70 p-4 text-center">
+      <p class="text-[11px] font-bold uppercase tracking-wide text-amber-800">
+        {lang === 'hi' ? 'मुख्य लाभ' : 'Key Benefit'}
+      </p>
+      <p class="mt-1 text-sm font-extrabold text-navy-900 line-clamp-2">
+        {pick(record.benefitHighlight, lang)}
+      </p>
+    </div>
+
+    <div class="rounded-2xl border border-rose-200 bg-rose-50/70 p-4 text-center">
+      <p class="text-[11px] font-bold uppercase tracking-wide text-rose-800">
+        {lang === 'hi' ? 'अंतिम तिथि' : 'Last Date'}
+      </p>
+      <p class="mt-1 text-sm font-extrabold text-rose-900">
+        {record.lastDate || (lang === 'hi' ? 'निरंतर चालू' : 'Ongoing')}
+      </p>
+    </div>
+
+    <div class="rounded-2xl border border-emerald-200 bg-emerald-50/70 p-4 text-center">
+      <p class="text-[11px] font-bold uppercase tracking-wide text-emerald-800">
+        {lang === 'hi' ? 'आयु सीमा' : 'Age Limit'}
+      </p>
+      <p class="mt-1 text-sm font-extrabold text-navy-900">
+        {ageText}
+      </p>
+    </div>
+
+    <div class="rounded-2xl border border-slate-200 bg-white p-4 text-center">
+      <p class="text-[11px] font-bold uppercase tracking-wide text-slate-500">
+        {lang === 'hi' ? 'आवेदन माध्यम' : 'Application Mode'}
+      </p>
+      <p class="mt-1 text-sm font-extrabold text-navy-900">
+        {lang === 'hi' ? 'ऑनलाइन / आधिकारिक पोर्टल' : 'Online Portal'}
+      </p>
+    </div>
+  </section>
+
+  <!-- 2-Col Important Dates & Benefit Summary -->
+  <section id="important-dates" class="mt-6 grid gap-4 sm:grid-cols-2">
     <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs">
       <h2 class="border-b border-slate-100 pb-2 text-center text-base font-extrabold text-emerald-700">
         {lang === 'hi' ? 'महत्वपूर्ण तिथियां (Important Dates)' : 'Important Dates'}
@@ -127,84 +218,15 @@ const { record, lang, backHref, backLabel } = Astro.props;
           </li>
         )}
         <li class="flex justify-between gap-2">
-          <span class="text-slate-500">{lang === 'hi' ? 'आवेदन माध्यम:' : 'Application Mode:'}</span>
-          <strong class="text-navy-900">{lang === 'hi' ? 'आधिकारिक ऑनलाइन पोर्टल' : 'Official Online Portal'}</strong>
+          <span class="text-slate-500">{lang === 'hi' ? 'आधिकारिक क्षेत्र:' : 'Jurisdiction:'}</span>
+          <strong class="text-navy-900">{pick(record.stateName, lang)}</strong>
         </li>
       </ul>
     </div>
   </section>
 
-  <!-- Structured Sections -->
-  <div class="mt-6 grid gap-6 md:grid-cols-2">
-    <!-- Benefits -->
-    <section class="rounded-2xl border border-slate-200 bg-white p-6">
-      <h2 class="flex items-center gap-2 text-lg font-bold text-navy-900">
-        <CheckCircle2 className="h-5 w-5 text-verified-600" />
-        {lang === 'hi' ? 'मुख्य लाभ' : 'Benefits & Coverage'}
-      </h2>
-      <ul class="mt-4 space-y-2.5 text-sm text-slate-700">
-        {record.benefits.map((b) => (
-          <li class="flex items-start gap-2.5">
-            <span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-verified-600" />
-            <span>{pick(b, lang)}</span>
-          </li>
-        ))}
-      </ul>
-    </section>
-
-    <!-- Eligibility -->
-    <section class="rounded-2xl border border-slate-200 bg-white p-6">
-      <h2 class="flex items-center gap-2 text-lg font-bold text-navy-900">
-        <ListChecks className="h-5 w-5 text-navy-700" />
-        {lang === 'hi' ? 'पात्रता मानदंड' : 'Eligibility Criteria'}
-      </h2>
-      <ul class="mt-4 space-y-2.5 text-sm text-slate-700">
-        {record.eligibilitySummary.map((e) => (
-          <li class="flex items-start gap-2.5">
-            <span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-navy-700" />
-            <span>{pick(e, lang)}</span>
-          </li>
-        ))}
-      </ul>
-    </section>
-
-    <!-- Required Documents -->
-    <section class="rounded-2xl border border-slate-200 bg-white p-6">
-      <h2 class="flex items-center gap-2 text-lg font-bold text-navy-900">
-        <FileText className="h-5 w-5 text-navy-700" />
-        {lang === 'hi' ? 'आवश्यक दस्तावेज़' : 'Required Documents'}
-      </h2>
-      <ul class="mt-4 space-y-2.5 text-sm text-slate-700">
-        {record.requiredDocuments.map((doc) => (
-          <li class="flex items-start gap-2.5">
-            <span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-slate-400" />
-            <span>{pick(doc, lang)}</span>
-          </li>
-        ))}
-      </ul>
-    </section>
-
-    <!-- Application Process -->
-    <section class="rounded-2xl border border-slate-200 bg-white p-6">
-      <h2 class="flex items-center gap-2 text-lg font-bold text-navy-900">
-        <ShieldCheck className="h-5 w-5 text-verified-600" />
-        {lang === 'hi' ? 'आवेदन प्रक्रिया' : 'How to Apply'}
-      </h2>
-      <ol class="mt-4 space-y-3 text-sm text-slate-700">
-        {record.applicationProcess.map((step, idx) => (
-          <li class="flex items-start gap-3">
-            <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-navy-900 text-xs font-bold text-white">
-              {idx + 1}
-            </span>
-            <span class="pt-0.5">{pick(step, lang)}</span>
-          </li>
-        ))}
-      </ol>
-    </section>
-  </div>
-
-  <!-- SarkariResult-Inspired Useful Official Links Table -->
-  <section class="mt-6 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xs">
+  <!-- Useful Official Links Table -->
+  <section id="direct-links" class="mt-6 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xs">
     <div class="bg-navy-900 px-5 py-3 text-center text-sm font-extrabold text-white">
       {lang === 'hi' ? 'कुछ उपयोगी आधिकारिक लिंक (Some Useful Official Links)' : 'Some Useful Official Links'}
     </div>
@@ -250,6 +272,142 @@ const { record, lang, backHref, backLabel } = Astro.props;
           </a>
         </div>
       </div>
+    </div>
+  </section>
+
+  <!-- Inline Eligibility Checker -->
+  <section id="eligibility-check" class="mt-6">
+    <InlineEligibilityChecker
+      client:load
+      criteria={record.eligibilityCriteria}
+      applyUrl={record.applyUrl}
+      lang={lang}
+      stateName={pick(record.stateName, lang)}
+    />
+  </section>
+
+  <!-- Benefits & Eligibility Text Lists -->
+  <div class="mt-6 grid gap-6 md:grid-cols-2">
+    <section class="rounded-2xl border border-slate-200 bg-white p-6">
+      <h2 class="flex items-center gap-2 text-lg font-bold text-navy-900">
+        <CheckCircle2 className="h-5 w-5 text-verified-600" />
+        {lang === 'hi' ? 'मुख्य लाभ' : 'Benefits & Coverage'}
+      </h2>
+      <ul class="mt-4 space-y-2.5 text-sm text-slate-700">
+        {record.benefits.map((b) => (
+          <li class="flex items-start gap-2.5">
+            <span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-verified-600" />
+            <span>{pick(b, lang)}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="rounded-2xl border border-slate-200 bg-white p-6">
+      <h2 class="flex items-center gap-2 text-lg font-bold text-navy-900">
+        <ListChecks className="h-5 w-5 text-navy-700" />
+        {lang === 'hi' ? 'पात्रता मानदंड' : 'Eligibility Criteria'}
+      </h2>
+      <ul class="mt-4 space-y-2.5 text-sm text-slate-700">
+        {record.eligibilitySummary.map((e) => (
+          <li class="flex items-start gap-2.5">
+            <span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-navy-700" />
+            <span>{pick(e, lang)}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section id="documents" class="rounded-2xl border border-slate-200 bg-white p-6">
+      <h2 class="flex items-center gap-2 text-lg font-bold text-navy-900">
+        <FileText className="h-5 w-5 text-navy-700" />
+        {lang === 'hi' ? 'आवश्यक दस्तावेज़' : 'Required Documents'}
+      </h2>
+      <ul class="mt-4 space-y-2.5 text-sm text-slate-700">
+        {record.requiredDocuments.map((doc) => (
+          <li class="flex items-start gap-2.5">
+            <span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-slate-400" />
+            <span>{pick(doc, lang)}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section id="apply-process" class="rounded-2xl border border-slate-200 bg-white p-6">
+      <h2 class="flex items-center gap-2 text-lg font-bold text-navy-900">
+        <ShieldCheck className="h-5 w-5 text-verified-600" />
+        {lang === 'hi' ? 'आवेदन प्रक्रिया (Step-by-Step)' : 'How to Apply (Step-by-Step)'}
+      </h2>
+      <ol class="mt-4 space-y-3 text-sm text-slate-700">
+        {record.applicationProcess.map((step, idx) => (
+          <li class="flex items-start gap-3">
+            <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-navy-900 text-xs font-bold text-white">
+              {idx + 1}
+            </span>
+            <span class="pt-0.5">{pick(step, lang)}</span>
+          </li>
+        ))}
+      </ol>
+    </section>
+  </div>
+
+  <!-- Visual Guide Images (if attached via /admin) -->
+  {guideImages.length > 0 && (
+    <section class="mt-6 rounded-2xl border border-slate-200 bg-white p-6">
+      <h2 class="flex items-center gap-2 text-lg font-bold text-navy-900">
+        <ImageIcon className="h-5 w-5 text-navy-700" />
+        {lang === 'hi' ? 'आवेदन गाइड (चित्र सहित / Visual Guide)' : 'Step-by-Step Visual Guide'}
+      </h2>
+      <div class="mt-4 grid gap-4 sm:grid-cols-2">
+        {guideImages.map((img, i) => (
+          <figure class="overflow-hidden rounded-xl border border-slate-200 bg-slate-50">
+            <img
+              src={img.url}
+              alt={img.caption ? pick(img.caption, lang) : `${pick(record.title, lang)} guide ${i + 1}`}
+              loading="lazy"
+              class="w-full max-h-80 object-contain bg-white"
+            />
+            {img.caption && (
+              <figcaption class="border-t border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700">
+                {pick(img.caption, lang)}
+              </figcaption>
+            )}
+          </figure>
+        ))}
+      </div>
+    </section>
+  )}
+
+  <!-- Anti-Fraud / Scam Alert Box -->
+  <section class="mt-6 rounded-2xl border border-amber-200 bg-amber-50/80 p-5">
+    <div class="flex items-start gap-3">
+      <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-700" />
+      <p class="text-xs leading-relaxed font-medium text-amber-950 sm:text-sm">
+        {lang === 'hi'
+          ? 'धोखाधड़ी से सावधान: किसी भी सरकारी योजना या भर्ती के लिए किसी अनजान व्यक्ति, एजेंट या दलाल को पैसे न दें। हमेशा ऊपर दिए गए आधिकारिक .gov.in / .nic.in पोर्टल या नज़दीकी जनसेवा केंद्र (CSC) के माध्यम से ही आवेदन करें।'
+          : 'Stay Safe from Fraud: Never pay any middleman or unofficial agent for government schemes or jobs. Always apply directly through the official .gov.in / .nic.in portal linked above or an authorized CSC center.'}
+      </p>
+    </div>
+  </section>
+
+  <!-- FAQ Accordion -->
+  <section id="faq" class="mt-6 rounded-2xl border border-slate-200 bg-white p-6">
+    <h2 class="flex items-center gap-2 text-lg font-bold text-navy-900">
+      <HelpCircle className="h-5 w-5 text-navy-700" />
+      {lang === 'hi' ? 'अक्सर पूछे जाने वाले प्रश्न (FAQ)' : 'Frequently Asked Questions (FAQ)'}
+    </h2>
+    <div class="mt-4 divide-y divide-slate-100">
+      {faqs.map((faq, idx) => (
+        <details class="group py-3" open={idx === 0}>
+          <summary class="flex cursor-pointer list-none items-center justify-between gap-3 text-sm font-bold text-navy-900">
+            <span>{pick(faq.question, lang)}</span>
+            <ChevronDown className="h-4 w-4 shrink-0 text-slate-400 transition group-open:rotate-180" />
+          </summary>
+          <p class="mt-2 text-sm leading-relaxed text-slate-600">
+            {pick(faq.answer, lang)}
+          </p>
+        </details>
+      ))}
     </div>
   </section>
 

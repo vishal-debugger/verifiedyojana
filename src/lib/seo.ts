@@ -1,4 +1,4 @@
-import type { Language, YojanaRecord } from '../types/yojana';
+import type { FaqItem, Language, YojanaRecord } from '../types/yojana';
 import { pick } from './i18n';
 
 export function getSiteUrl(): string {
@@ -122,3 +122,58 @@ export function buildRecordSchema(
     url: canonicalUrl,
   };
 }
+
+export function buildEffectiveFaqs(record: YojanaRecord): FaqItem[] {
+  if (record.faqs && record.faqs.length > 0) {
+    return record.faqs;
+  }
+
+  return [
+    {
+      question: {
+        en: `What is the official portal to apply for ${record.title.en}?`,
+        hi: `${record.title.hi} के लिए आवेदन करने का आधिकारिक पोर्टल कौन सा है?`,
+      },
+      answer: {
+        en: `You can apply or verify official details directly on ${record.applyUrl}. VerifiedYojana.com always links straight to the official government portal.`,
+        hi: `आप सीधे ${record.applyUrl} पर आवेदन कर सकते हैं या आधिकारिक विवरण जांच सकते हैं। VerifiedYojana.com हमेशा सीधे आधिकारिक सरकारी पोर्टल का लिंक देता है।`,
+      },
+    },
+    {
+      question: {
+        en: `What is the main benefit of ${record.title.en}?`,
+        hi: `${record.title.hi} का मुख्य लाभ क्या है?`,
+      },
+      answer: {
+        en: `${record.benefitHighlight.en}. ${record.shortSummary.en}`,
+        hi: `${record.benefitHighlight.hi}। ${record.shortSummary.hi}`,
+      },
+    },
+    {
+      question: {
+        en: `What documents are required for ${record.title.en}?`,
+        hi: `${record.title.hi} के लिए कौन से दस्तावेज़ आवश्यक हैं?`,
+      },
+      answer: {
+        en: record.requiredDocuments.map((d) => d.en).join(', '),
+        hi: record.requiredDocuments.map((d) => d.hi).join(', '),
+      },
+    },
+  ];
+}
+
+export function buildFaqSchema(faqs: FaqItem[], lang: Language) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((faq) => ({
+      '@type': 'Question',
+      name: pick(faq.question, lang),
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: pick(faq.answer, lang),
+      },
+    })),
+  };
+}
+
