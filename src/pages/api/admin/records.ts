@@ -1,21 +1,12 @@
 import type { APIRoute } from 'astro';
-import { getDb } from '../../../db';
+import { getDb, getEnvVar } from '../../../db';
 import { upsertYojanaRecord } from '../../../db/repository';
 import type { YojanaRecord } from '../../../types/yojana';
 
 export const prerender = false;
 
-function getAdminSecret(): string | undefined {
-  return (
-    process.env.ADMIN_SECRET ||
-    (typeof import.meta !== 'undefined'
-      ? (import.meta as { env?: Record<string, string> }).env?.ADMIN_SECRET
-      : undefined)
-  );
-}
-
 export const POST: APIRoute = async ({ request }) => {
-  const configuredSecret = getAdminSecret();
+  const configuredSecret = getEnvVar('ADMIN_SECRET');
   const providedSecret = request.headers.get('x-admin-secret');
 
   if (!configuredSecret) {
